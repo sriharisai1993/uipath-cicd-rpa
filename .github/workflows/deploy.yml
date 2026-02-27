@@ -1,0 +1,30 @@
+name: Deploy UiPath Project to Orchestrator
+
+on:
+  push:
+    branches:
+      - main # Trigger this workflow on every push to the main branch
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v3
+
+      - name: UiPath Pack & Deploy
+        uses: UiPath/cli-actions/pack-and-deploy@v1
+        with:
+          # Project path relative to the repository root
+          project_path: 'project.json'
+          
+          # Orchestrator connection details from GitHub Secrets
+          orchestrator_url: ${{ secrets.UIPATH_ORCHESTRATOR_URL }}
+          account_logical_name: ${{ secrets.UIPATH_ACCOUNT_LOGICAL_NAME }}
+          tenant_logical_name: ${{ secrets.UIPATH_TENANT_LOGICAL_NAME }}
+          client_id: ${{ secrets.UIPATH_CLIENT_ID }}
+          client_secret: ${{ secrets.UIPATH_CLIENT_SECRET }}
+          
+          # Deployment details
+          orchestrator_folder: 'Shared' # The Orchestrator folder to deploy to
+          create_process: true # Set to true to create or update the process
